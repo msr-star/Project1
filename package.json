@@ -1,0 +1,28 @@
+{
+  "name": "meanly",
+  "version": "1.0.0",
+  "description": "Meanly – Voice-first cross-language communicator that understands before translating",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node test/verify.js"
+  },
+  "keywords": [
+    "voice-translation",
+    "telugu",
+    "hindi",
+    "bengali",
+    "english",
+    "gemini",
+    "accessibility"
+  ],
+  "author": "Meanly Team",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1"
+  }
+}

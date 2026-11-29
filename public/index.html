@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Meanly – Voice-first cross-language communicator that understands before translating.">
+  <title>Meanly – Understand Before Translating</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app-container">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-title-wrap">
+          <h1 class="brand-title">Meanly</h1>
+          <span class="brand-badge">Voice First</span>
+        </div>
+        <p class="brand-tagline">Understand Before Translating</p>
+      </div>
+
+      <!-- Language Selectors -->
+      <section class="language-bar" aria-label="Language Selection">
+        <div class="lang-selector-card person-a-card">
+          <label for="personALang" class="lang-label">
+            <span class="person-indicator indicator-a"></span>
+            Person A speaks
+          </label>
+          <select id="personALang" class="lang-select" aria-label="Person A language">
+            <option value="te-IN" selected>తెలుగు (Telugu)</option>
+            <option value="hi-IN">हिन्दी (Hindi)</option>
+            <option value="bn-IN">বাংলা (Bengali)</option>
+            <option value="en-IN">English (India)</option>
+          </select>
+        </div>
+
+        <button id="swapLanguagesBtn" class="swap-lang-btn" title="Swap languages" aria-label="Swap languages">
+          ⇄
+        </button>
+
+        <div class="lang-selector-card person-b-card">
+          <label for="personBLang" class="lang-label">
+            <span class="person-indicator indicator-b"></span>
+            Person B speaks
+          </label>
+          <select id="personBLang" class="lang-select" aria-label="Person B language">
+            <option value="te-IN">తెలుగు (Telugu)</option>
+            <option value="hi-IN">हिन्दी (Hindi)</option>
+            <option value="bn-IN" selected>বাংলা (Bengali)</option>
+            <option value="en-IN">English (India)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Status Banner for Live vs Demo Mode -->
+      <div id="statusBanner" class="status-banner banner-demo" role="status" aria-live="polite">
+        <span class="banner-icon">ℹ️</span>
+        <span id="bannerText" class="banner-text">Checking system status...</span>
+      </div>
+
+      <!-- Live Activity / Error Pill -->
+      <div id="activityPill" class="activity-pill hidden" aria-live="assertive">
+        <span id="activityIcon" class="activity-icon">🎙️</span>
+        <span id="activityMessage" class="activity-text">Listening...</span>
+      </div>
+    </header>
+
+    <!-- Middle Scrolling Conversation History -->
+    <main id="chatContainer" class="chat-container" aria-label="Conversation History" tabindex="0">
+      <div id="emptyState" class="empty-state">
+        <div class="empty-illustration">🗣️ ↔️ 👂</div>
+        <h2 class="empty-title">Speak Naturally</h2>
+        <p class="empty-desc">
+          Tap <strong>Person A</strong> or <strong>Person B</strong> microphone below.
+          Meanly clarifies ambiguous words before translating!
+        </p>
+        <div class="sample-chip-wrapper">
+          <span class="chip-hint">Try saying in Hindi:</span>
+          <button class="sample-chip" data-phrase="Kal bus kahan milegi?" data-lang="hi-IN" data-person="A">
+            "Kal bus kahan milegi?"
+          </button>
+        </div>
+      </div>
+
+      <div id="messageList" class="message-list" role="log" aria-relevant="additions">
+        <!-- Message bubbles appended here -->
+      </div>
+    </main>
+
+    <!-- Bottom Controls & Voice Area -->
+    <footer class="app-footer">
+      <!-- Live Listening Waveform Display -->
+      <div id="listeningIndicator" class="listening-box hidden">
+        <div class="waveform-container">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+        <div class="interim-text-box">
+          <span id="interimText" class="interim-text">Listening...</span>
+        </div>
+        <button id="cancelListenBtn" class="cancel-listen-btn" aria-label="Cancel listening">Cancel</button>
+      </div>
+
+      <!-- Text Input Fallback (Toggleable or auto-revealed on noise/unsupported browser) -->
+      <div id="textFallbackDrawer" class="text-fallback-drawer hidden">
+        <div class="fallback-header">
+          <span id="fallbackSpeakerTitle" class="fallback-title">Type for Person A</span>
+          <button id="closeFallbackBtn" class="close-btn" aria-label="Close text box">✕</button>
+        </div>
+        <form id="textFallbackForm" class="fallback-form">
+          <input 
+            type="text" 
+            id="textFallbackInput" 
+            class="fallback-input" 
+            placeholder="Type your message here (up to 500 characters)..." 
+            maxlength="500" 
+            autocomplete="off"
+            aria-label="Text message input"
+          />
+          <button type="submit" id="textFallbackSendBtn" class="fallback-send-btn">Send</button>
+        </form>
+      </div>
+
+      <!-- Quick Action Utilities -->
+      <div class="utility-bar">
+        <button id="repeatLastBtn" class="utility-btn" title="Repeat last translation aloud" disabled>
+          <span class="btn-icon">🔊</span> Repeat Last
+        </button>
+        <button id="toggleTextBtn" class="utility-btn" title="Type message">
+          <span class="btn-icon">⌨️</span> Type Message
+        </button>
+        <button id="newChatBtn" class="utility-btn danger" title="Start new conversation">
+          <span class="btn-icon">🔄</span> New Chat
+        </button>
+      </div>
+
+      <!-- Two Large Microphone Buttons & Try Sample Buttons -->
+      <section class="mic-section" aria-label="Microphone input buttons">
+        <!-- Person A Mic Column -->
+        <div class="mic-column">
+          <button 
+            id="micBtnA" 
+            class="mic-button mic-person-a" 
+            aria-label="Person A: Tap to speak"
+          >
+            <div class="mic-pulse-ring"></div>
+            <div class="mic-inner">
+              <span class="mic-icon">🎙️</span>
+              <div class="mic-meta">
+                <span class="mic-speaker-name">Person A</span>
+                <span id="micLangLabelA" class="mic-lang-name">Telugu</span>
+              </div>
+            </div>
+          </button>
+          <button id="sampleBtnA" class="sample-btn" title="Try a sample sentence for Person A" aria-label="Try a sample sentence for Person A">
+            ⚡ Try a sample
+          </button>
+        </div>
+
+        <!-- Person B Mic Column -->
+        <div class="mic-column">
+          <button 
+            id="micBtnB" 
+            class="mic-button mic-person-b" 
+            aria-label="Person B: Tap to speak"
+          >
+            <div class="mic-pulse-ring"></div>
+            <div class="mic-inner">
+              <span class="mic-icon">🎙️</span>
+              <div class="mic-meta">
+                <span class="mic-speaker-name">Person B</span>
+                <span id="micLangLabelB" class="mic-lang-name">Bengali</span>
+              </div>
+            </div>
+          </button>
+          <button id="sampleBtnB" class="sample-btn" title="Try a sample sentence for Person B" aria-label="Try a sample sentence for Person B">
+            ⚡ Try a sample
+          </button>
+        </div>
+      </section>
+
+      <!-- Legal / Medical Disclaimer -->
+      <div class="disclaimer">
+        <span>Not for medical or legal use.</span>
+      </div>
+    </footer>
+
+    <!-- Clarification Modal / Overlay (when prompt needs user decision) -->
+    <div id="clarificationModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="clarificationTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <span class="clarify-icon">🤔</span>
+          <span class="modal-tag">Meaning Check</span>
+        </div>
+        <h3 id="clarificationTitle" class="clarify-title">Did you mean yesterday or tomorrow?</h3>
+        <p id="clarificationSpeakerQ" class="clarify-subtitle"></p>
+        <div id="clarificationOptions" class="clarify-options-grid">
+          <!-- Dynamic large buttons inserted here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Recognition Modal -->
+    <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+      <div class="modal-card">
+        <h3 id="editModalTitle" class="modal-heading">Edit Spoken Text</h3>
+        <p class="modal-sub">Correct any misheard words before translating:</p>
+        <textarea id="editModalInput" class="edit-textarea" rows="3" maxlength="500"></textarea>
+        <div class="modal-actions">
+          <button id="cancelEditBtn" class="action-btn secondary">Cancel</button>
+          <button id="saveEditBtn" class="action-btn primary">Save & Translate</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clear Conversation Confirmation Modal -->
+    <div id="clearConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h3 class="modal-heading">Start New Conversation?</h3>
+        <p class="modal-sub">This will clear the current conversation history.</p>
+        <div class="modal-actions">
+          <button id="cancelClearBtn" class="action-btn secondary">Keep Chat</button>
+          <button id="confirmClearBtn" class="action-btn danger">Clear All</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
