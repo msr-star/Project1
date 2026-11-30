@@ -44,6 +44,13 @@ Meanly is designed to start out-of-the-box with **no secret keys and no `.env` f
 
 ```bash
 docker compose up --build
+
+To stop it:
+
+Click the Command Prompt window where the app is running.
+Press Ctrl + C.
+Run:
+docker compose down
 ```
 
 Open your browser and navigate to:
