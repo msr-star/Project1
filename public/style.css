@@ -490,6 +490,27 @@ html, body {
   font-weight: 600;
 }
 
+/* Demo Unmatched Plain Info Notice */
+.demo-info-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: var(--status-info-bg);
+  border: 1px solid var(--status-info-border);
+  color: var(--status-info-text);
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+
+.demo-info-notice .info-icon {
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
 /* Auto-continue countdown badge */
 .countdown-badge {
   font-size: 0.75rem;

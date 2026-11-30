@@ -516,20 +516,23 @@
       msg.translation = translateData.translation;
       msg.englishMeaning = translateData.englishMeaning;
       msg.uncertain = Boolean(translateData.uncertain);
+      msg.unmatchedDemo = Boolean(translateData.unmatchedDemo);
       renderMessages();
       scrollToBottom();
 
-      showActivity('✅', 'Translation ready.', 2500);
+      if (msg.unmatchedDemo) {
+        showActivity('ℹ️', 'Demo mode: phrase not in offline phrasebook.', 3500);
+      } else {
+        showActivity('✅', 'Translation ready.', 2500);
+      }
 
-      // Save as last spoken translation for Repeat button
-      state.lastSpokenTranslation = {
-        text: msg.translation,
-        lang: msg.targetLang
-      };
-      el.repeatLastBtn.disabled = false;
-
-      // Automatically speak the translation aloud in listener's language
-      if (!translateData.unmatchedDemo) {
+      // Save as last spoken translation for Repeat button only if actually translated
+      if (!msg.unmatchedDemo && msg.translation) {
+        state.lastSpokenTranslation = {
+          text: msg.translation,
+          lang: msg.targetLang
+        };
+        el.repeatLastBtn.disabled = false;
         await speakText(msg.translation, msg.targetLang);
       }
 
@@ -702,8 +705,8 @@
       editBtn.addEventListener('click', () => openEditModal(msg.id));
       actions.appendChild(editBtn);
 
-      // Replay Audio Button (if translation ready)
-      if (msg.status === 'ready' && msg.translation) {
+      // Replay Audio Button (if translation ready and was successfully translated)
+      if (msg.status === 'ready' && msg.translation && !msg.unmatchedDemo) {
         const replayBtn = document.createElement('button');
         replayBtn.className = 'bubble-btn';
         replayBtn.innerHTML = '🔊 Replay';
@@ -734,47 +737,58 @@
       origSection.appendChild(origText);
       bubble.appendChild(origSection);
 
-      // Translation Section
-      const transSection = document.createElement('div');
-      transSection.className = 'translation-section';
+      // If unmatched in offline demo mode, show plain friendly info notice with no warning or fake translation
+      if (msg.unmatchedDemo) {
+        const infoNotice = document.createElement('div');
+        infoNotice.className = 'demo-info-notice';
+        infoNotice.innerHTML = `
+          <span class="info-icon">ℹ️</span>
+          <span class="info-text">Demo mode only knows common travel phrases. Add an API key for full translation.</span>
+        `;
+        bubble.appendChild(infoNotice);
+      } else {
+        // Translation Section
+        const transSection = document.createElement('div');
+        transSection.className = 'translation-section';
 
-      const transLabel = document.createElement('span');
-      transLabel.className = 'section-label';
-      transLabel.textContent = `Translation (${targetLangInfo.name}):`;
-      transSection.appendChild(transLabel);
+        const transLabel = document.createElement('span');
+        transLabel.className = 'section-label';
+        transLabel.textContent = `Translation (${targetLangInfo.name}):`;
+        transSection.appendChild(transLabel);
 
-      if (msg.status === 'understanding') {
-        const statusP = document.createElement('p');
-        statusP.className = 'translation-text';
-        statusP.textContent = 'Understanding message... ⏳';
-        transSection.appendChild(statusP);
-      } else if (msg.status === 'translating') {
-        const statusP = document.createElement('p');
-        statusP.className = 'translation-text';
-        statusP.textContent = 'Translating... ⏳';
-        transSection.appendChild(statusP);
-      } else if (msg.translation) {
-        const transP = document.createElement('p');
-        transP.className = 'translation-text';
-        transP.textContent = msg.translation;
-        transSection.appendChild(transP);
+        if (msg.status === 'understanding') {
+          const statusP = document.createElement('p');
+          statusP.className = 'translation-text';
+          statusP.textContent = 'Understanding message... ⏳';
+          transSection.appendChild(statusP);
+        } else if (msg.status === 'translating') {
+          const statusP = document.createElement('p');
+          statusP.className = 'translation-text';
+          statusP.textContent = 'Translating... ⏳';
+          transSection.appendChild(statusP);
+        } else if (msg.translation) {
+          const transP = document.createElement('p');
+          transP.className = 'translation-text';
+          transP.textContent = msg.translation;
+          transSection.appendChild(transP);
 
-        if (msg.englishMeaning) {
-          const meaningP = document.createElement('p');
-          meaningP.className = 'english-meaning-text';
-          meaningP.innerHTML = `<span>Meaning:</span> "${escapeHtml(msg.englishMeaning)}"`;
-          transSection.appendChild(meaningP);
+          if (msg.englishMeaning) {
+            const meaningP = document.createElement('p');
+            meaningP.className = 'english-meaning-text';
+            meaningP.innerHTML = `<span>Meaning:</span> "${escapeHtml(msg.englishMeaning)}"`;
+            transSection.appendChild(meaningP);
+          }
         }
-      }
 
-      bubble.appendChild(transSection);
+        bubble.appendChild(transSection);
 
-      // Uncertainty Warning Banner
-      if (msg.uncertain) {
-        const warnBox = document.createElement('div');
-        warnBox.className = 'uncertainty-box';
-        warnBox.innerHTML = '⚠️ <span>I\'m not fully sure about this translation.</span>';
-        bubble.appendChild(warnBox);
+        // Uncertainty Warning Banner (only if uncertain translation)
+        if (msg.uncertain) {
+          const warnBox = document.createElement('div');
+          warnBox.className = 'uncertainty-box';
+          warnBox.innerHTML = '⚠️ <span>I\'m not fully sure about this translation.</span>';
+          bubble.appendChild(warnBox);
+        }
       }
 
       el.messageList.appendChild(bubble);

@@ -745,37 +745,94 @@ export function checkAmbiguity(text, speakerLang = 'hi') {
 }
 
 /**
- * Calculates token-level Jaccard similarity and substring coverage
+ * Generic question words and conversational stopwords across supported Indian languages and English.
+ * These words must not alone trigger a phrasebook match without at least one meaningful content word.
+ */
+export const GENERIC_QUESTION_WORDS = new Set([
+  // Telugu
+  'ఎంత', 'ఏమి', 'ఏంటి', 'ఏం', 'ఎక్కడ', 'ఎప్పుడు', 'ఎలా', 'ఎందుకు', 'ఎవరు', 'ఇది', 'ఉంది', 'ఉన్నాయి',
+  'entha', 'emi', 'enti', 'em', 'ekkada', 'eppudu', 'ela', 'evaru', 'idi', 'undi',
+  // Hindi
+  'कहाँ', 'कहा', 'किधर', 'कितना', 'कितने', 'कितनी', 'क्या', 'कब', 'कैसे', 'क्यों', 'कौन', 'है', 'हैं', 'थी', 'था',
+  'kahan', 'kaha', 'kidhar', 'kitna', 'kitne', 'kya', 'kab', 'kaise', 'kyun', 'kaun', 'hai', 'hain', 'thi', 'tha',
+  // Bengali
+  'কোথায়', 'কোথাই', 'কত', 'কি', 'কী', 'কখন', 'কেমন', 'কেন', 'কে', 'আছে', 'হলো',
+  'kothay', 'kothai', 'koto', 'ki', 'kokhon', 'kemon', 'keno', 'ke', 'achhe', 'holo',
+  // English
+  'what', 'where', 'how', 'much', 'many', 'when', 'why', 'which', 'who', 'is', 'are', 'the', 'this', 'that', 'there'
+]);
+
+/**
+ * Calculates token-level Jaccard similarity and substring coverage.
+ * Requires at least one meaningful (non-generic) token match unless strings are identical.
  */
 function scoreMatch(normInput, normCandidate) {
   if (normInput === normCandidate) return 1.0;
-  if (normCandidate.includes(normInput) || normInput.includes(normCandidate)) {
-    const lenRatio = Math.min(normInput.length, normCandidate.length) / Math.max(normInput.length, normCandidate.length);
-    return 0.7 + 0.3 * lenRatio;
-  }
 
-  const inputTokens = new Set(normInput.split(' ').filter(Boolean));
-  const candTokens = new Set(normCandidate.split(' ').filter(Boolean));
+  const inputTokens = normInput.split(' ').filter(Boolean);
+  const candTokens = normCandidate.split(' ').filter(Boolean);
 
-  if (inputTokens.size === 0 || candTokens.size === 0) return 0;
+  if (inputTokens.length === 0 || candTokens.length === 0) return 0;
 
-  let intersection = 0;
-  for (const token of inputTokens) {
-    if (candTokens.has(token)) {
-      intersection++;
-    } else {
-      // Partial prefix matching for inflected forms (e.g. kahan / kahan se / kidhar)
-      for (const ct of candTokens) {
-        if ((token.length >= 4 && ct.startsWith(token)) || (ct.length >= 4 && token.startsWith(ct))) {
-          intersection += 0.8;
+  const meaningfulInput = inputTokens.filter(t => !GENERIC_QUESTION_WORDS.has(t));
+  const meaningfulCand = candTokens.filter(t => !GENERIC_QUESTION_WORDS.has(t));
+
+  // If both input and candidate have meaningful tokens, at least one meaningful token MUST match!
+  // Sharing only generic question words (e.g. 'ఎంత', 'how', 'kahan') is strictly rejected.
+  if (meaningfulInput.length > 0 && meaningfulCand.length > 0) {
+    let meaningfulMatchFound = false;
+    for (const inToken of meaningfulInput) {
+      for (const candToken of meaningfulCand) {
+        if (inToken === candToken ||
+           (inToken.length >= 4 && candToken.startsWith(inToken)) ||
+           (candToken.length >= 4 && inToken.startsWith(candToken))) {
+          meaningfulMatchFound = true;
           break;
         }
+      }
+      if (meaningfulMatchFound) break;
+    }
+
+    if (!meaningfulMatchFound) {
+      return 0; // No meaningful content overlap
+    }
+  }
+
+  // Check substring match only when meaningful overlap exists and length ratio is significant
+  if (normCandidate.includes(normInput) || normInput.includes(normCandidate)) {
+    const lenRatio = Math.min(normInput.length, normCandidate.length) / Math.max(normInput.length, normCandidate.length);
+    if (lenRatio >= 0.5) {
+      return 0.7 + 0.3 * lenRatio;
+    }
+  }
+
+  const candSet = new Set(candTokens);
+
+  let meaningfulIntersection = 0;
+  for (const token of meaningfulInput) {
+    for (const ct of meaningfulCand) {
+      if (token === ct || (token.length >= 4 && ct.startsWith(token)) || (ct.length >= 4 && token.startsWith(ct))) {
+        meaningfulIntersection++;
+        break;
       }
     }
   }
 
-  const union = inputTokens.size + candTokens.size - intersection;
-  return union > 0 ? intersection / union : 0;
+  const totalMeaningful = meaningfulInput.length + meaningfulCand.length - meaningfulIntersection;
+  if (totalMeaningful <= 0) return 0;
+
+  const meaningfulScore = meaningfulIntersection / totalMeaningful;
+
+  // Small bonus if generic question words also align
+  let genericBonus = 0;
+  for (const token of inputTokens) {
+    if (GENERIC_QUESTION_WORDS.has(token) && candSet.has(token)) {
+      genericBonus = 0.08;
+      break;
+    }
+  }
+
+  return Math.min(1.0, meaningfulScore + genericBonus);
 }
 
 /**
@@ -823,8 +880,8 @@ export function matchPhrase(text, sourceLang, clarifiedMeaning = null) {
     }
   }
 
-  // Threshold: match must be sufficiently relevant (> 0.25)
-  if (bestEntry && bestScore >= 0.25) {
+  // Raised threshold: match must be strong (>= 0.55) to prevent accidental collisions
+  if (bestEntry && bestScore >= 0.55) {
     return {
       entry: bestEntry,
       score: bestScore

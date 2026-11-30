@@ -205,7 +205,40 @@ async function runTests() {
     });
     const unmatchedData = await unmatchedRes.json();
     assert(unmatchedData.translation.includes('Demo mode only knows common travel phrases'), 'Unmatched demo phrase returns friendly notice');
-    assert(unmatchedData.uncertain === true, 'Unmatched phrase is marked uncertain: true');
+    assert(unmatchedData.unmatchedDemo === true, 'Unmatched phrase has unmatchedDemo: true');
+
+    // Test 8b: Specific regression test - "ఇవాళ డేట్ ఎంత" (Telugu: what is today's date)
+    console.log('\nTest 8b: Regression check - "ఇవాళ డేట్ ఎంత" should NOT match asking price in demo mode');
+    const dateQueryRes = await fetch(`${baseUrl}/api/translate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text: 'ఇవాళ డేట్ ఎంత',
+        sourceLang: 'te',
+        targetLang: 'hi'
+      })
+    });
+    const dateQueryData = await dateQueryRes.json();
+    console.log(`    Response for "ఇవాళ డేట్ ఎంత": ${dateQueryData.translation}`);
+    assert(dateQueryData.unmatchedDemo === true, '"ఇవాళ డేట్ ఎంత" is correctly identified as unmatched in demo mode');
+    assert(dateQueryData.translation.includes('Demo mode only knows common travel phrases'), '"ఇవాళ డేట్ ఎంత" returns demo fallback instead of wrong price translation');
+    assert(!dateQueryData.translation.includes('दाम') && !dateQueryData.translation.includes('कितने'), 'Does not match asking price');
+
+    // Test 8c: Specific regression test - "నువ్వు ఏం చేస్తున్నావ్" (Telugu: what are you doing)
+    console.log('\nTest 8c: Regression check - "నువ్వు ఏం చేస్తున్నావ్" should NOT match phrases in demo mode');
+    const doingQueryRes = await fetch(`${baseUrl}/api/translate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text: 'నువ్వు ఏం చేస్తున్నావ్',
+        sourceLang: 'te',
+        targetLang: 'hi'
+      })
+    });
+    const doingQueryData = await doingQueryRes.json();
+    console.log(`    Response for "నువ్వు ఏం చేస్తున్నావ్": ${doingQueryData.translation}`);
+    assert(doingQueryData.unmatchedDemo === true, '"నువ్వు ఏం చేస్తున్నావ్" is correctly identified as unmatched in demo mode');
+    assert(doingQueryData.translation.includes('Demo mode only knows common travel phrases'), '"నువ్వు ఏం చేస్తున్నావ్" returns demo fallback');
 
     // Test 9: Input validation - Empty string
     console.log('\nTest 9: POST /api/translate with empty string (Validation)');

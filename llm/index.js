@@ -137,11 +137,11 @@ export async function translate({ text, sourceLang = 'te', targetLang = 'bn', cl
     };
   }
 
-  // Generic fallback if nothing matches
+  // Generic fallback if nothing matches in demo mode
   return {
     translation: "Demo mode only knows common travel phrases. Add an API key for full translation.",
     englishMeaning: "Demo mode only knows common travel phrases. Add an API key for full translation.",
-    uncertain: true,
+    uncertain: false,
     unmatchedDemo: true,
     fallback: true
   };

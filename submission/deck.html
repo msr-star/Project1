@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Meanly Pitch Deck</title>
+  <style>
+    @page {
+      size: 16in 9in;
+      margin: 0;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #0b1120;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+    .slide {
+      width: 16in;
+      height: 9in;
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.75in 0.95in;
+      background: radial-gradient(circle at top right, #1e293b 0%, #0f172a 60%, #090d16 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .slide:last-child {
+      page-break-after: avoid;
+    }
+
+    /* Decorative Accents */
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #f97316 0%, #06b6d4 100%);
+    }
+
+    /* Header & Titles */
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid #1e293b;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    .slide-num-badge {
+      font-size: 18pt;
+      font-weight: 700;
+      color: #06b6d4;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+    .slide-title {
+      font-size: 38pt;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+    .slide-subtitle {
+      font-size: 20pt;
+      font-weight: 500;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    /* Content Area */
+    .content-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+    }
+
+    /* Cards */
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+    .card-accent-orange {
+      border-left: 6px solid #f97316;
+    }
+    .card-accent-cyan {
+      border-left: 6px solid #06b6d4;
+    }
+    .card-accent-amber {
+      border-left: 6px solid #facc15;
+    }
+    .card-title {
+      font-size: 22pt;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .card-body {
+      font-size: 17.5pt;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    /* Lists */
+    ul.deck-list {
+      list-style-type: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    ul.deck-list li {
+      font-size: 18.5pt;
+      color: #e2e8f0;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      line-height: 1.45;
+    }
+    ul.deck-list li::before {
+      content: "▪";
+      color: #f97316;
+      font-size: 24pt;
+      line-height: 1;
+    }
+
+    /* Step Pipeline */
+    .steps-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-top: 8px;
+    }
+    .step-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .step-badge {
+      display: inline-block;
+      background: #06b6d4;
+      color: #042f2e;
+      font-size: 14pt;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      align-self: flex-start;
+    }
+    .step-title {
+      font-size: 19pt;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .step-text {
+      font-size: 16pt;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+
+    /* Tables */
+    .deck-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 16.5pt;
+    }
+    .deck-table th {
+      background: #1e293b;
+      color: #f8fafc;
+      font-weight: 700;
+      text-align: left;
+      padding: 14px 18px;
+      border-bottom: 2px solid #334155;
+    }
+    .deck-table td {
+      background: rgba(15, 23, 42, 0.7);
+      color: #cbd5e1;
+      padding: 12px 18px;
+      border-bottom: 1px solid #1e293b;
+      line-height: 1.4;
+    }
+    .deck-table tr:last-child td {
+      border-bottom: none;
+    }
+    .dep-tag {
+      font-family: monospace;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    /* Footer */
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #1e293b;
+      padding-top: 14px;
+      margin-top: 16px;
+      font-size: 14pt;
+      color: #64748b;
+    }
+    .footer-brand {
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    /* Title Slide Specifics */
+    .title-slide-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 28px;
+      max-width: 12in;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      background: rgba(249, 115, 22, 0.15);
+      border: 1px solid #f97316;
+      border-radius: 9999px;
+      color: #fdba74;
+      font-size: 18pt;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .hero-title {
+      font-size: 58pt;
+      font-weight: 900;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 40%, #06b6d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-tagline {
+      font-size: 25pt;
+      color: #94a3b8;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .hero-pillars {
+      display: flex;
+      gap: 20px;
+      margin-top: 10px;
+    }
+    .hero-pill {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 16pt;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== SLIDE 1: TITLE ==================== -->
+  <section class="slide">
+    <div class="slide-header" style="border-bottom: none;">
+      <span class="slide-num-badge">Meanly Pitch Deck</span>
+      <span style="font-size: 16pt; color: #64748b;">Everyday Access For All</span>
+    </div>
+
+    <div class="title-slide-content">
+      <div class="hero-badge">
+        <span>🇮🇳</span> Voice-First Cross-Language Communicator
+      </div>
+      <h1 class="hero-title">Meanly – Understand Before Translating</h1>
+      <p class="hero-tagline">
+        A voice-first assistant that helps two people who share no language talk to each other, and asks ONE short question when the meaning is unclear instead of guessing blindly.
+      </p>
+      <div class="hero-pillars">
+        <div class="hero-pill">🗣️ Telugu (te-IN)</div>
+        <div class="hero-pill">🗣️ Hindi (hi-IN)</div>
+        <div class="hero-pill">🗣️ Bengali (bn-IN)</div>
+        <div class="hero-pill">🗣️ English (en-IN)</div>
+        <div class="hero-pill">📴 Zero-Key Offline Demo</div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span class="footer-brand">Theme: Everyday access for all</span>
+      <span>Slide 1 of 9</span>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 2: THE PROBLEM ==================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <h2 class="slide-title">The Cross-State Language Divide</h2>
+        <p class="slide-subtitle">Why standard translation tools fail everyday Indian travellers</p>
+      </div>
+      <span class="slide-num-badge">Problem</span>
+    </div>
+
+    <div class="content-box">
+      <div class="grid-2">
+        <div class="card card-accent-orange">
+          <div class="card-title">🚨 Real-World Friction at Travel Hubs</div>
+          <p class="card-body">
+            Travellers, pilgrims, migrant workers, and students moving between Indian states cannot communicate with local shopkeepers, auto drivers, and ticket-counter staff. They share no common language and cannot read each other's native scripts.
+          </p>
+        </div>
+
+        <div class="card card-accent-cyan">
+          <div class="card-title">⚠️ The Fatal Flaw of Standard Translators</div>
+          <p class="card-body">
+            Existing translation apps translate instantly without checking the speaker's true intent. They fail catastrophically on spoken ambiguity, contextual words, and natural code-switching (mixed speech like Hinglish or Tenglish).
+          </p>
+        </div>
+      </div>
+
+      <div class="card card-accent-amber" style="background: #172554; border-color: #3b82f6;">
+        <div class="card-title" style="color: #60a5fa;">
+          🔍 Concrete Failure Example: The Hindi Word "Kal"
+        </div>
+        <p class="card-body" style="color: #e0f2fe;">
+          In Hindi, <strong>"kal"</strong> means both <em>yesterday</em> (beeta hua kal) and <em>tomorrow</em> (aane wala kal). When an elderly traveller asks <em>"Kal bus kahan milegi?"</em>, traditional translators guess blindly. If they guess "yesterday", the traveller is misdirected and misses their vital bus connection entirely.
+        </p>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span class="footer-brand">Meanly – Understand Before Translating</span>
+      <span>Slide 2 of 9</span>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 3: THE SOLUTION ==================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <h2 class="slide-title">The Meanly Solution</h2>
+        <p class="slide-subtitle">Understand intent first, clarify ambiguity, then translate aloud</p>
+      </div>
+      <span class="slide-num-badge">Solution</span>
+    </div>
+
+    <div class="content-box">
+      <div class="steps-container">
+        <div class="step-card">
+          <span class="step-badge">STEP 1</span>
+          <div class="step-title">🎙️ Speak Naturally</div>
+          <p class="step-text">Two large, dedicated mic buttons (Person A & B). Speaker speaks in Telugu, Hindi, Bengali, or English, including mixed speech.</p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-badge">STEP 2</span>
+          <div class="step-title">👀 Review & Correct</div>
+          <p class="step-text">Recognised text appears instantly with a 2-second safety window and tap-to-edit option for elderly users to correct misheard words.</p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-badge">STEP 3</span>
+          <div class="step-title">🤔 Clarify (If Unsure)</div>
+          <p class="step-text">If meaning is ambiguous, Meanly speaks ONE short question aloud in speaker's language with two large choice buttons.</p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-badge">STEP 4</span>
+          <div class="step-title">🔊 Speak Aloud</div>
+          <p class="step-text">Resolved meaning is translated accurately and spoken aloud in listener's language. Listener taps their own mic to reply.</p>
+        </div>
+      </div>
+
+      <div class="card card-accent-cyan" style="margin-top: 10px;">
+        <div class="card-title">💡 Concrete Walkthrough: "Kal bus kahan milegi?"</div>
+        <div class="grid-2" style="font-size: 16.5pt; color: #cbd5e1; gap: 16px;">
+          <div><strong>1. Person A says:</strong> "Kal bus kahan milegi?" (Hindi)</div>
+          <div><strong>2. Meanly detects "kal":</strong> Speaks aloud: <em>"Did you mean yesterday or tomorrow?"</em></div>
+          <div><strong>3. Person A taps:</strong> "Tomorrow" (आने वाला कल)</div>
+          <div><strong>4. Meanly speaks to Person B in Telugu:</strong> <em>"రేపు బస్సు ఎక్కడ దొరుకుతుంది?"</em></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span class="footer-brand">Meanly – Understand Before Translating</span>
+      <span>Slide 3 of 9</span>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 4: TARGET AUDIENCE & SCALE ==================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <h2 class="slide-title">Who It Is For & Realistic Scale</h2>
+        <p class="slide-subtitle">Targeting real transit corridors with honest, cautious estimation</p>
+      </div>
+      <span class="slide-num-badge">Users & Scale</span>
+    </div>
+
+    <div class="content-box">
+      <div class="grid-2">
+        <div class="card card-accent-orange">
+          <div class="card-title">👥 Core User Groups</div>
+          <ul class="deck-list" style="font-size: 17pt; gap: 10px;">
+            <li><strong>Pilgrims & Tourists:</strong> Visiting sacred temple towns and historical landmarks across linguistic borders.</li>
+            <li><strong>Migrant Workers & Students:</strong> Moving to other states for livelihoods or college admissions.</li>
+            <li><strong>Elderly Travellers:</strong> Cannot comfortably read keyboards, smartphone menus, or foreign scripts.</li>
+            <li><strong>Local Service Providers:</strong> Auto/taxi drivers, tea stall vendors, railway counter staff, and lodge managers.</li>
+          </ul>
+        </div>
+
+        <div class="card card-accent-cyan">
+          <div class="card-title">📊 Approximate Reach & First Target</div>
+          <div style="display: flex; flex-direction: column; gap: 14px; font-size: 17pt; color: #cbd5e1;">
+            <p>
+              <strong>National Context (Approximate):</strong> Hundreds of millions of people in India move or travel across state and linguistic boundaries each year. Rather than projecting exaggerated statistics, Meanly addresses high-frequency everyday encounters.
+            </p>
+            <div style="background: rgba(6, 182, 212, 0.1); border: 1px solid #06b6d4; padding: 14px 18px; border-radius: 10px;">
+              <strong style="color: #67e8f9;">📍 First Beachhead Deployment:</strong>
+              <p style="margin-top: 4px; font-size: 16pt;">A focused pilot targeting a few thousand travellers and local auto drivers at <strong>Howrah Railway Station, Kolkata</strong>—a bustling hub connecting Bengali, Hindi, Telugu, and English speakers daily.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span class="footer-brand">Meanly – Understand Before Translating</span>
+      <span>Slide 4 of 9</span>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 5: WHY VOICE COMES FIRST ==================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <h2 class="slide-title">Why Voice Comes First</h2>
+        <p class="slide-subtitle">Text interfaces fail under real-world travel conditions</p>
+      </div>
+      <span class="slide-num-badge">Voice First</span>
+    </div>
+
+    <div class="content-box">
+      <div class="grid-3">
+        <div class="card card-accent-orange">
+          <div class="card-title">🔤 Script Incompatibility</div>
+          <p class="card-body">
+            Even if a traveller types on screen, the shopkeeper or driver cannot read that person's script (e.g., a Bengali driver cannot read Telugu or Devanagari script). Voice bridges the script divide instantly.
+          </p>
+        </div>
+
+        <div class="card card-accent-cyan">
+          <div class="card-title">👴 Elder & Digital Literacy</div>
+          <p class="card-body">
+            Many users, especially senior citizens and informal workers, cannot type comfortably on mobile touchscreens. Tapping a large physical-looking microphone button requires zero typing skill.
+          </p>
+        </div>
+
+        <div class="card card-accent-amber">
+          <div class="card-title">⏱️ Fast-Paced Travel Counters</div>
+          <p class="card-body">
+            Busy ticket windows, crowded platforms, and noisy auto stands allow only 5 to 10 seconds per interaction. There is simply no time to compose typed messages with keyboards.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 8px;">
+        <div class="card">
+          <div class="card-title" style="font-size: 20pt;">🧳 Hands-Busy Reality</div>
+          <p class="card-body" style="font-size: 16.5pt;">Travellers carry luggage, hold children's hands, or manage tickets; auto drivers hold steering handles. A single tap voice conversation fits their physical reality.</p>
+        </div>
+        <div class="card">
+          <div class="card-title" style="font-size: 20pt;">🗣️ Natural Mixed Speech</div>
+          <p class="card-body" style="font-size: 16.5pt;">Bilingual code-switching ("Hinglish", "Tenglish") is natural to speak, but almost impossible for ordinary people to spell consistently on a smartphone.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span class="footer-brand">Meanly – Understand Before Translating</span>
+      <span>Slide 5 of 9</span>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 6: TECHNICAL DEPENDENCIES ==================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <h2 class="slide-title">What It Depends On</h2>
+        <p class="slide-subtitle">Architecture overview and dependency risk matrix</p>
+      </div>
+      <span class="slide-num-badge">Architecture</span>
+    </div>
+
+    <div class="content-box">
+      <table class="deck-table">
+        <thead>
+          <tr>
+            <th style="width: 26%;">Dependency</th>
+            <th style="width: 44%;">Used For</th>
+            <th style="width: 30%;">Identified Risk & Mitigation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="dep-tag">Web Speech API (STT)</span></td>
+            <td>In-browser speech recognition without requiring third-party API keys</td>
+            <td>Desktop Firefox/Safari lack speech recognition; Mitigated via auto text fallback drawer</td>
+          </tr>
+          <tr>
+            <td><span class="dep-tag">browser speechSynthesis</span></td>
+            <td>Native audio playback of translated speech in listener's language</td>
+            <td>Missing Telugu/Bengali OS voices on some phones; Shows on-screen notice without failing</td>
+          </tr>
+          <tr>
+            <td><span class="dep-tag">Node.js 20 & Express</span></td>
+            <td>Lightweight backend serving static files, enforcing rate limits, routing APIs</td>
+            <td>Server load spikes; Mitigated by lightweight in-memory rate limiting (30 req/min/IP)</td>
+          </tr>
+          <tr>
+            <td><span class="dep-tag">Google Gemini LLM</span></td>
+            <td>Deep ambiguity resolution and open-domain multilingual translation (backend only)</td>
+            <td>Quota exhaustion / latency; Mitigated by zero-key offline phrasebook fallback</td>
+          </tr>
+          <tr>
+            <td><span class="dep-tag">Offline Phrasebook</span></td>
+            <td>25+ essential travel phrases in 4 languages with fuzzy matching & ambiguity rules</td>
+            <td>Cannot translate arbitrary out-of-domain sentences; Honest banner displayed</td>
+          </tr>
+          <tr>
+            <td><span class="dep-tag">Docker & Compose</span></td>
+            <td>Standardized production containerization (<span class="dep-tag">node:20-alpine</span>)</td>
+            <td>Requires Docker engine; starts out-of-the-box with or without any .env file</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="slide-footer">
+      <span class="footer-brand">Meanly – Understand Before Translating</span>
+      <span>Slide 6 of 9</span>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 7: COST RESILIENCE & CONTINUITY ==================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <h2 class="slide-title">Cost Engineering & Continuity</h2>
+        <p class="slide-subtitle">What happens if costs rise, quotas exhaust, or a service stops?</p>
+      </div>
+      <span class="slide-num-badge">Resilience</span>
+    </div>
+
+    <div class="content-box">
+      <div class="grid-2">
+        <div class="card card-accent-orange">
+          <div class="card-title">💰 Budget & Cost Defense</div>
+          <ul class="deck-list" style="font-size: 16.5pt; gap: 12px;">
+            <li><strong>Zero-Key Demo Mode:</strong> Reviewers and users can run the entire app offline with built-in travel dictionary at zero cost.</li>
+            <li><strong>Rate Limiting Protection:</strong> In-memory rate limiting (30 requests/min per IP) prevents accidental or malicious API quota drains.</li>
+            <li><strong>Smart Phrase Caching:</strong> Common transit questions are answered from the dictionary without invoking paid LLM tokens.</li>
+            <li><strong>Backend Security:</strong> API keys are strictly server-side and never exposed to the client browser.</li>
+          </ul>
+        </div>
+
+        <div class="card card-accent-cyan">
+          <div class="card-title">🔄 Service Continuity Strategy</div>
+          <ul class="deck-list" style="font-size: 16.5pt; gap: 12px;">
+            <li><strong>Swappable Providers:</strong> Modular gateway architecture. OpenAI is already integrated as a backup provider.</li>
+            <li><strong>Open Source Model Path:</strong> Architecture supports drop-in replacement with local models (e.g. Ollama or vLLM) if cloud APIs rise in price.</li>
+            <li><strong>Bhashini Voice Integration:</strong> Can integrate Indian Government Bhashini APIs for superior regional dialect TTS and STT.</li>
+            <li><strong>Graceful Degradation:</strong> If the cloud LLM fails, Meanly automatically falls back to phrasebook mode without crashing.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span class="footer-brand">Meanly – Understand Before Translating</span>
+      <span>Slide 7 of 9</span>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 8: LAUNCH PLAN & SUCCESS METRICS ==================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <h2 class="slide-title">Launch Plan & Measurable Metrics</h2>
+        <p class="slide-subtitle">A realistic, phased deployment road-map with clear success criteria</p>
+      </div>
+      <span class="slide-num-badge">Rollout</span>
+    </div>
+
+    <div class="content-box">
+      <div class="grid-3">
+        <div class="card card-accent-orange">
+          <div class="card-title" style="font-size: 20pt;">Phase 1: Pilot Hub</div>
+          <p style="font-size: 15pt; color: #06b6d4; font-weight: 700;">Weeks 1 to 4</p>
+          <ul class="deck-list" style="font-size: 15.5pt; gap: 8px;">
+            <li>Deploy at one major travel hub (Howrah Station, Kolkata).</li>
+            <li>QR-code stickers on auto stands, ticket counters, and tea stalls.</li>
+            <li>Field testing with local volunteers, auto drivers, and passengers.</li>
+          </ul>
+        </div>
+
+        <div class="card card-accent-cyan">
+          <div class="card-title" style="font-size: 20pt;">Phase 2: Pilgrim Corridors</div>
+          <p style="font-size: 15pt; color: #06b6d4; font-weight: 700;">Months 2 to 4</p>
+          <ul class="deck-list" style="font-size: 15.5pt; gap: 8px;">
+            <li>Expand to high-volume pilgrimage towns (Tirupati, Varanasi, Puri).</li>
+            <li>Partner with interstate bus operators, tour guides, and lodges.</li>
+            <li>Engage interstate student and migrant worker associations.</li>
+          </ul>
+        </div>
+
+        <div class="card card-accent-amber">
+          <div class="card-title" style="font-size: 20pt;">Phase 3: Scale & Offline</div>
+          <p style="font-size: 15pt; color: #06b6d4; font-weight: 700;">Months 5 onwards</p>
+          <ul class="deck-list" style="font-size: 15.5pt; gap: 8px;">
+            <li>Add high-demand Indian languages (Tamil, Kannada, Marathi).</li>
+            <li>Package lightweight offline models for zero-connectivity zones.</li>
+            <li>Establish B2B travel and railway helpdesk partnerships.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card card-accent-cyan" style="background: #111e38; margin-top: 4px;">
+        <div class="card-title" style="color: #38bdf8;">🎯 Measurable Success Targets</div>
+        <div class="grid-3" style="font-size: 16.5pt; color: #e2e8f0;">
+          <div>✅ <strong>&ge; 80%</strong> of conversations end with the traveller getting what they asked for.</div>
+          <div>✅ <strong>&ge; 90%</strong> meaning accuracy verified on audited review samples.</div>
+          <div>✅ Clarification asked in <strong>&lt; 20%</strong> of routine messages (asking only when truly unsure).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span class="footer-brand">Meanly – Understand Before Translating</span>
+      <span>Slide 8 of 9</span>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 9: RISKS, HONESTY & CLOSE ==================== -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <h2 class="slide-title">Risks, Honesty & Open Source</h2>
+        <p class="slide-subtitle">Transparent limitations, responsible AI mitigations, and repository</p>
+      </div>
+      <span class="slide-num-badge">Integrity</span>
+    </div>
+
+    <div class="content-box">
+      <div class="grid-2">
+        <div class="card card-accent-orange">
+          <div class="card-title">⚠️ Known Limitations & Risks</div>
+          <ul class="deck-list" style="font-size: 16.5pt; gap: 10px;">
+            <li><strong>Confident Hallucinations:</strong> Standard LLMs sometimes present incorrect translations with high confidence.</li>
+            <li><strong>Regional Dialects:</strong> Dialectal and colloquial accents can affect SpeechRecognition accuracy.</li>
+            <li><strong>Noisy Transit Environments:</strong> Loud railway announcements and traffic can degrade microphone capture.</li>
+            <li><strong>Connectivity Requirements:</strong> Live AI mode requires an internet connection (handled by offline fallback).</li>
+            <li><strong>Clear Scope Disclaimer:</strong> Strictly not for medical or legal use.</li>
+          </ul>
+        </div>
+
+        <div class="card card-accent-cyan">
+          <div class="card-title">🛡️ Built-In Mitigations</div>
+          <ul class="deck-list" style="font-size: 16.5pt; gap: 10px;">
+            <li><strong>Always Displays Recognised Speech:</strong> User sees exactly what the app heard before translation.</li>
+            <li><strong>Tap-to-Edit Window:</strong> Users can correct misheard words with one tap before or after translation.</li>
+            <li><strong>Proactive Disambiguation:</strong> Asks one short question instead of guessing blindly.</li>
+            <li><strong>Uncertainty Flagging:</strong> Flags doubtful translations with a clear warning badge (⚠️).</li>
+            <li><strong>Honest Fallbacks:</strong> Informs users cleanly when running in offline travel demo mode.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-color: #06b6d4; text-align: center; align-items: center; padding: 18px;">
+        <div style="font-size: 21pt; font-weight: 800; color: #ffffff;">
+          🔗 Open Source Repository: <span style="color: #38bdf8; font-family: monospace;">https://github.com/msr-star/Project1</span>
+        </div>
+        <p style="font-size: 18pt; color: #f97316; font-weight: 700; margin-top: 4px;">Thank You!</p>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span class="footer-brand">Meanly – Everyday Access For All</span>
+      <span>Slide 9 of 9</span>
+    </div>
+  </section>
+
+</body>
+</html>
